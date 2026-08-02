@@ -323,3 +323,7 @@ Three paths need a real HTTP request and are not reachable from wp-cli. They wer
 Re-check these by hand after touching upload or delivery code. A browser-driven or HTTP-level suite would close the gap properly.
 
 **No live Stripe call has ever been made.** Every transfer in the test suite goes through a fake gateway. Before launch, run one real low-value transaction end to end in live mode: test mode does not surface reserve behaviour, cross-border payout restrictions, or Stripe's risk review, which are the things most likely to break this business.
+
+---
+
+*This file is developer documentation. [`readme.txt`](readme.txt) is the WordPress.org plugin-directory readme, in the format wp.org parses — that is the one that drives the plugin listing page.*

@@ -1084,9 +1084,28 @@ foreach ( $GLOBALS['tm_users'] as $user_id ) {
 	wp_delete_user( $user_id );
 }
 
-tm_check( 'no listings left behind', 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}tm_listings" ) ); // phpcs:ignore WordPress.DB
-tm_check( 'no payouts left behind', 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}tm_payouts" ) ); // phpcs:ignore WordPress.DB
-tm_check( 'no sellers left behind', 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}tm_sellers" ) ); // phpcs:ignore WordPress.DB
+/*
+ * Assert the fixtures are gone, not that the tables are empty. A real
+ * seller configured on the site is legitimate state, and a suite that
+ * fails because somebody used the plugin is testing the wrong thing.
+ */
+$leftover_users = implode( ',', array_map( 'intval', $GLOBALS['tm_users'] ) );
+
+tm_check(
+	'no fixture listings left behind',
+	0,
+	'' === $leftover_users ? 0 : (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}tm_listings WHERE seller_id IN ({$leftover_users})" ) // phpcs:ignore WordPress.DB
+);
+tm_check(
+	'no fixture payouts left behind',
+	0,
+	'' === $leftover_users ? 0 : (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}tm_payouts WHERE seller_id IN ({$leftover_users})" ) // phpcs:ignore WordPress.DB
+);
+tm_check(
+	'no fixture sellers left behind',
+	0,
+	'' === $leftover_users ? 0 : (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}tm_sellers WHERE user_id IN ({$leftover_users})" ) // phpcs:ignore WordPress.DB
+);
 
 WP_CLI::log( '' );
 

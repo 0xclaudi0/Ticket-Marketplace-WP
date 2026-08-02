@@ -206,7 +206,15 @@ final class Plugin {
 	 */
 	public function set_gateway( PayoutGateway $gateway ): void {
 		$this->gateway = $gateway;
-		$this->escrow  = null;
+
+		/*
+		 * Both of these must go, not just the escrow manager. The scheduler is
+		 * memoised during boot and holds its own reference to an EscrowManager,
+		 * so clearing only $escrow left the cron — the one consumer that
+		 * actually sends money — still pointing at the previous gateway.
+		 */
+		$this->escrow    = null;
+		$this->scheduler = null;
 	}
 
 	public function stripe(): PayoutGateway {
