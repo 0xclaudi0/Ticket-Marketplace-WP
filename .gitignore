@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Dependencies, if Composer or npm are added later
+/vendor/
+/node_modules/
+
+# Local environment overrides
+.env
+*.local.php
